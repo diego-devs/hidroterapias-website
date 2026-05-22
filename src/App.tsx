@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react'
 import './App.css'
 
 type Benefit = {
   title: string
   description: string
+  icon: string
 }
 
 type PackageItem = {
@@ -10,11 +12,13 @@ type PackageItem = {
   sessions: string
   duration: string
   emphasis: string
+  badge: string
 }
 
 type ServiceItem = {
   title: string
   description: string
+  icon: string
 }
 
 type FAQItem = {
@@ -22,21 +26,38 @@ type FAQItem = {
   answer: string
 }
 
+type NavItem = {
+  href: string
+  label: string
+}
+
+const navItems: NavItem[] = [
+  { href: '#inicio', label: 'Inicio' },
+  { href: '#beneficios', label: 'Beneficios' },
+  { href: '#paquetes', label: 'Paquetes' },
+  { href: '#instalaciones', label: 'Instalaciones' },
+  { href: '#faq', label: 'FAQ' },
+  { href: '#contacto', label: 'Contacto' },
+]
+
 const benefits: Benefit[] = [
   {
-    title: 'Desinflamación y alivio digestivo',
+    title: 'Ligereza digestiva y menor inflamación',
     description:
-      'Ayuda a remover residuos acumulados, disminuir gases y dar descanso al intestino para recuperar bienestar desde la primera sesión.',
+      'Una experiencia orientada a reducir la sensación de pesadez, apoyar la eliminación de residuos acumulados y recuperar comodidad corporal con una guía cercana.',
+    icon: '✦',
   },
   {
-    title: 'Mejor energía y descanso',
+    title: 'Recuperación en un entorno sereno',
     description:
-      'La terapia puede favorecer la calidad del sueño, mejorar la sensación de ligereza y acompañar procesos de recuperación intestinal.',
+      'Cabina privada, atmósfera relajante y atención enfocada en que cada persona se sienta acompañada antes, durante y después de la sesión.',
+    icon: '◌',
   },
   {
-    title: 'Acompañamiento profesional y discreto',
+    title: 'Protocolos higiénicos y trato discreto',
     description:
-      'Atención personalizada en cabina segura, con materiales esterilizados y seguimiento antes, durante y después de cada cita.',
+      'Material estéril, seguimiento personalizado y una comunicación clara para generar confianza desde el primer contacto.',
+    icon: '✧',
   },
 ]
 
@@ -44,69 +65,76 @@ const packages: PackageItem[] = [
   {
     name: 'Sesión individual',
     sessions: '1 sesión',
-    duration: '1 hora aprox.',
-    emphasis: 'Ideal para conocer el tratamiento o iniciar un proceso de limpieza intestinal.',
+    duration: '45 a 60 min',
+    emphasis: 'Recomendada para una primera valoración o para iniciar un proceso de limpieza intestinal con acompañamiento profesional.',
+    badge: 'Primera visita',
   },
   {
     name: 'Paquete bienestar',
     sessions: '3 sesiones',
     duration: 'Plan escalonado',
-    emphasis: 'Pensado para quienes buscan continuidad y una mejora digestiva más constante.',
+    emphasis: 'Pensado para dar continuidad al tratamiento con una frecuencia cómoda y una percepción de avance más constante.',
+    badge: 'Más solicitado',
   },
   {
     name: 'Limpieza profunda',
     sessions: '5 sesiones',
     duration: 'Programa intensivo',
-    emphasis: 'Opción más completa para procesos de acompañamiento integral y seguimiento cercano.',
+    emphasis: 'Alternativa integral para quienes buscan seguimiento más cercano dentro de un protocolo de mayor continuidad.',
+    badge: 'Acompañamiento integral',
   },
 ]
 
 const complementaryServices: ServiceItem[] = [
   {
-    title: 'Presoterapia en piernas',
-    description: 'Apoyo complementario para circulación, sensación de descanso y bienestar corporal.',
+    title: 'Presoterapia',
+    description: 'Apoyo complementario para favorecer circulación, descanso y sensación de ligereza en piernas.',
+    icon: '◎',
   },
   {
     title: 'Drenaje linfático',
-    description: 'Sesiones enfocadas en favorecer la eliminación de líquidos y apoyar procesos de desinflamación.',
+    description: 'Sesiones orientadas a apoyar procesos de desinflamación y eliminación de líquidos retenidos.',
+    icon: '◍',
   },
   {
     title: 'Electroestimulación',
-    description: 'Alternativa complementaria dentro de un enfoque integral de bienestar y recuperación.',
+    description: 'Complemento dentro de un enfoque integral de bienestar corporal y recuperación funcional.',
+    icon: '≈',
   },
   {
     title: 'Radiofrecuencia',
-    description: 'Tratamiento de apoyo orientado al cuidado corporal y mejora del tejido cutáneo.',
+    description: 'Tratamiento de apoyo para cuidado corporal con una presentación más clara y elegante de la oferta.',
+    icon: '◈',
   },
 ]
 
 const ozoneHighlights: string[] = [
-  'Aplicación indolora y de rápida incorporación al protocolo.',
-  'Apoyo en la modulación de la respuesta inflamatoria sistémica.',
-  'Efecto revitalizante al favorecer la oxigenación sanguínea.',
-  'Amplio espectro de apoyo frente a hongos, bacterias y virus.',
+  'Aplicación cómoda y de rápida incorporación al protocolo.',
+  'Apoyo complementario en procesos inflamatorios y bienestar general.',
+  'Enfoque revitalizante al favorecer la oxigenación sanguínea.',
+  'Servicio presentado con una narrativa más clara y premium.',
 ]
 
 const faqs: FAQItem[] = [
   {
     question: '¿Duele el procedimiento?',
     answer:
-      'No. Se describe como un tratamiento indoloro y se realiza en posición cómoda, observando todo el procedimiento en un ambiente relajado.',
+      'No. Se describe como un tratamiento indoloro que se realiza en una posición cómoda y en un ambiente relajado.',
   },
   {
     question: '¿Cómo debo prepararme para la sesión?',
     answer:
-      'No se requiere preparación especial. El mismo día se recomienda no ingerir alimentos al menos 3 horas antes y mantenerse hidratada o hidratado.',
+      'No se requiere preparación especial. Se recomienda no ingerir alimentos al menos 3 horas antes y mantenerse hidratada o hidratado.',
   },
   {
-    question: '¿Cuánto dura una sesión?',
+    question: '¿Cuánto dura una cita?',
     answer:
-      'La hidroterapia dura aproximadamente 45 minutos, aunque la cita completa puede tomar alrededor de una hora.',
+      'La hidroterapia dura aproximadamente 45 minutos, aunque la visita completa puede tomar alrededor de una hora.',
   },
   {
-    question: '¿Es seguro?',
+    question: '¿Es un tratamiento seguro?',
     answer:
-      'Sí. En el sitio actual se menciona el uso de materiales desechables esterilizados y protocolos higiénicos para una experiencia segura.',
+      'Sí. La información del sitio actual menciona materiales desechables esterilizados y protocolos higiénicos para una experiencia segura.',
   },
 ]
 
@@ -120,65 +148,139 @@ const contraindications: string[] = [
 ]
 
 const galleryImages = [
-  'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1666214280391-8ff5bd3c0bf0?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1200&q=80',
+  {
+    src: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1400&q=80',
+    alt: 'Cabina elegante y luminosa para sesiones de bienestar',
+    label: 'Cabina privada',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=80',
+    alt: 'Profesional de la salud preparando un espacio clínico de atención',
+    label: 'Atención profesional',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1400&q=80',
+    alt: 'Recepción cálida y serena en centro de bienestar',
+    label: 'Recepción serena',
+  },
 ]
 
 function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : ''
+
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [menuOpen])
+
+  const closeMenu = () => setMenuOpen(false)
+
   return (
     <div className="site-shell">
-      <header className="topbar">
-        <div className="brand-lockup">
+      <header className="floating-header">
+        <a className="brand-lockup" href="#inicio" onClick={closeMenu}>
           <div className="brand-mark">HC</div>
           <div>
             <p className="eyebrow">Hidrocare Gut-Brain Nadi</p>
-            <h1>Hidroterapias de colon con una presencia digital a la altura de su servicio</h1>
+            <strong>Hidroterapias de colon en CDMX</strong>
           </div>
-        </div>
+        </a>
+
         <nav className="desktop-nav" aria-label="Navegación principal">
-          <a href="#beneficios">Beneficios</a>
-          <a href="#paquetes">Paquetes</a>
-          <a href="#faq">FAQ</a>
-          <a href="#contacto">Contacto</a>
+          {navItems.map((item) => (
+            <a key={item.href} href={item.href}>
+              {item.label}
+            </a>
+          ))}
         </nav>
+
+        <div className="header-actions">
+          <a className="mini-cta" href="tel:5624536310">
+            Reservar
+          </a>
+          <button
+            aria-controls="mobile-menu"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+            className={`menu-toggle ${menuOpen ? 'is-open' : ''}`}
+            onClick={() => setMenuOpen((value) => !value)}
+            type="button"
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
       </header>
 
+      <div className={`mobile-menu ${menuOpen ? 'is-open' : ''}`} id="mobile-menu">
+        <div className="mobile-menu-panel">
+          <div className="mobile-menu-header">
+            <p>Navegación rápida</p>
+            <button aria-label="Cerrar menú" className="menu-close" onClick={closeMenu} type="button">
+              ×
+            </button>
+          </div>
+          <nav aria-label="Navegación móvil">
+            {navItems.map((item) => (
+              <a key={item.href} href={item.href} onClick={closeMenu}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <div className="mobile-menu-footer">
+            <a className="button primary" href="tel:5624536310" onClick={closeMenu}>
+              Reservar por teléfono
+            </a>
+            <a className="button secondary" href="#contacto" onClick={closeMenu}>
+              Ver contacto
+            </a>
+          </div>
+        </div>
+      </div>
+
       <main>
-        <section className="hero-card">
+        <section className="hero-card" id="inicio">
           <div className="hero-copy">
-            <span className="pill">Demo premium para captación de clienta</span>
-            <h2>
-              Conservamos la esencia del sitio actual, pero la convertimos en una experiencia mucho más
-              confiable, cálida y profesional.
-            </h2>
+            <div className="hero-badges">
+              <span className="pill">Hipódromo Condesa</span>
+              <span className="pill muted">Atención discreta</span>
+              <span className="pill muted">Agenda flexible</span>
+            </div>
+            <h1>Una presencia digital más elegante, más confiable y mucho más premium para Hidrocare.</h1>
             <p className="hero-lead">
-              Esta propuesta respeta la oferta principal de Hidrocare: hidroterapia de colon, paquetes de
-              sesiones, apoyo complementario y orientación clara sobre beneficios, dudas frecuentes y vías de
-              contacto. Todo con mejor jerarquía visual, mejor percepción de marca y una presentación más
-              premium.
+              Esta segunda pasada transforma el sitio en una experiencia más madura: mejor dirección visual,
+              navegación fija, más riqueza de imagen, secciones con mejor ritmo editorial y un cierre pensado para
+              convertir con más confianza.
             </p>
             <div className="hero-actions">
               <a className="button primary" href="tel:5624536310">
                 Reservar al 56 2453 6310
               </a>
               <a className="button secondary" href="#paquetes">
-                Ver horarios y paquetes
+                Ver paquetes
               </a>
             </div>
+            <p className="hero-support">
+              Material estéril, ambiente sereno y una comunicación más clara para quienes evalúan reservar por primera vez.
+            </p>
             <ul className="hero-notes">
-              <li>CDMX · Hipódromo Condesa</li>
-              <li>Material estéril y atención discreta</li>
-              <li>Tratamiento preventivo, higiénico e indoloro</li>
+              <li>Sesiones de aproximadamente 45 minutos</li>
+              <li>Atención de lunes a sábado</li>
+              <li>Ubicación accesible en CDMX</li>
             </ul>
           </div>
 
           <div className="hero-visual">
-            <div className="visual-panel main-photo">
+            <div className="visual-panel main-photo tall-photo">
               <img
-                src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1400&q=80"
-                alt="Consultorio de bienestar con atención profesional"
+                src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1400&q=80"
+                alt="Profesional atendiendo a una paciente en un entorno sereno y clínico"
               />
+              <div className="image-caption">Ambiente cálido, profesional y discreto</div>
             </div>
             <div className="hero-stats">
               <article>
@@ -207,47 +309,49 @@ function App() {
             <p>info@hidroterapiasdecolon.com</p>
           </div>
           <div>
-            <span className="trust-label">Redes</span>
-            <p>Facebook, Instagram y TikTok activos</p>
+            <span className="trust-label">Disponibilidad</span>
+            <p>Citas telefónicas y seguimiento personalizado</p>
           </div>
         </section>
 
-        <section id="beneficios" className="content-section">
+        <section className="content-section" id="beneficios">
           <div className="section-heading">
-            <span className="section-kicker">Beneficios desde la primera sesión</span>
-            <h3>Una narrativa más clara, creíble y persuasiva para explicar el valor del tratamiento.</h3>
+            <span className="section-kicker">Beneficios</span>
+            <h2>Una explicación más clara del tratamiento, con mejor lectura y mayor sensación de confianza.</h2>
             <p>
-              Reordenamos los beneficios del sitio original para que la clienta vea una propuesta de diseño con
-              enfoque comercial, confianza clínica y mejor lectura en móvil.
+              La propuesta conserva la esencia del servicio actual, pero la comunica con una estructura más sobria,
+              visualmente sólida y más cercana a una marca de bienestar premium.
             </p>
           </div>
 
-          <div className="benefits-grid">
+          <div className="benefits-grid premium-icons">
             {benefits.map((benefit) => (
-              <article key={benefit.title} className="info-card">
-                <h4>{benefit.title}</h4>
+              <article key={benefit.title} className="info-card elevated-card">
+                <span className="icon-badge" aria-hidden="true">
+                  {benefit.icon}
+                </span>
+                <h3>{benefit.title}</h3>
                 <p>{benefit.description}</p>
               </article>
             ))}
           </div>
 
-          <div className="split-feature">
+          <div className="split-feature editorial-split">
             <div>
               <span className="section-kicker">Qué es la hidroterapia de colon</span>
-              <h3>Tratamiento preventivo, seguro, higiénico y regulado.</h3>
+              <h2>Tratamiento preventivo, higiénico e indoloro con una presentación más seria y actual.</h2>
               <p>
-                Tomamos el mensaje base del sitio actual y lo presentamos con una redacción más sólida: una
-                experiencia enfocada en bienestar digestivo, acompañamiento personalizado y un entorno sereno que
-                reduzca la fricción antes de reservar.
+                Aquí aterrizamos el valor del servicio en un lenguaje más customer-facing: qué puede aportar, por qué
+                transmite confianza y cómo se siente la experiencia antes incluso de levantar el teléfono para reservar.
               </p>
               <ul className="check-list">
-                <li>Puede ayudar a aliviar estreñimiento, gases y sensación de inflamación.</li>
-                <li>Apoya procesos de rehabilitación intestinal y preparación para colonoscopia.</li>
-                <li>Refuerza la percepción de profesionalismo con una explicación clara del proceso.</li>
+                <li>Apoyo para estreñimiento, gases y sensación de inflamación.</li>
+                <li>Posible acompañamiento en procesos de rehabilitación intestinal.</li>
+                <li>Mejor percepción de profesionalismo gracias a una narrativa visual más cuidada.</li>
               </ul>
             </div>
-            <div className="visual-panel side-photo">
-              <img src={galleryImages[0]} alt="Espacio profesional de consulta y bienestar" />
+            <div className="visual-panel side-photo framed-photo">
+              <img src={galleryImages[1].src} alt={galleryImages[1].alt} />
             </div>
           </div>
         </section>
@@ -255,27 +359,31 @@ function App() {
         <section className="content-section soft-section">
           <div className="section-heading narrow">
             <span className="section-kicker">Terapia de ozono</span>
-            <h3>Integramos el segundo servicio protagonista con mejor empaque visual y comercial.</h3>
+            <h2>Un segundo servicio protagonista, presentado con más orden y mejor empaque visual.</h2>
           </div>
           <div className="ozone-grid">
             {ozoneHighlights.map((item) => (
-              <article key={item} className="mini-card">
+              <article key={item} className="mini-card glass-card">
+                <span className="mini-card-icon" aria-hidden="true">
+                  ✧
+                </span>
                 <p>{item}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section id="paquetes" className="content-section">
+        <section className="content-section" id="paquetes">
           <div className="section-heading">
             <span className="section-kicker">Horarios y paquetes</span>
-            <h3>La oferta se percibe más seria cuando se presenta con orden, claridad y contexto.</h3>
+            <h2>La oferta se siente más sólida cuando cada tratamiento tiene jerarquía, contexto y una llamada clara a reservar.</h2>
           </div>
           <div className="packages-grid">
             {packages.map((pack) => (
-              <article key={pack.name} className="package-card">
+              <article key={pack.name} className="package-card premium-package">
+                <span className="package-badge">{pack.badge}</span>
                 <p className="package-sessions">{pack.sessions}</p>
-                <h4>{pack.name}</h4>
+                <h3>{pack.name}</h3>
                 <p className="package-duration">{pack.duration}</p>
                 <p>{pack.emphasis}</p>
                 <a href="tel:5624536310">Reservar por teléfono</a>
@@ -284,53 +392,61 @@ function App() {
           </div>
 
           <div className="support-layout">
-            <div className="support-card">
+            <div className="support-card elevated-card">
               <span className="section-kicker">También contamos con</span>
-              <div className="service-list">
+              <div className="service-list icon-service-list">
                 {complementaryServices.map((service) => (
                   <article key={service.title}>
-                    <h4>{service.title}</h4>
-                    <p>{service.description}</p>
+                    <span className="service-icon" aria-hidden="true">
+                      {service.icon}
+                    </span>
+                    <div>
+                      <h3>{service.title}</h3>
+                      <p>{service.description}</p>
+                    </div>
                   </article>
                 ))}
               </div>
             </div>
-            <div className="support-card accent-card">
+            <div className="support-card accent-card editorial-card">
               <span className="section-kicker">Horarios</span>
-              <h4>Agenda flexible en una zona accesible de CDMX</h4>
+              <h3>Agenda flexible en una zona accesible de CDMX</h3>
               <p>Lunes a viernes de 8:00 am a 7:00 pm</p>
               <p>Sábados de 9:00 am a 5:00 pm</p>
               <p>
-                La nueva propuesta enfatiza disponibilidad, cercanía y facilidad para concretar una cita.
+                La nueva presentación enfatiza cercanía, claridad y facilidad para concretar una cita desde cualquier dispositivo.
               </p>
             </div>
           </div>
         </section>
 
-        <section className="gallery-section">
+        <section className="gallery-section" id="instalaciones">
           <div className="section-heading narrow light">
-            <span className="section-kicker">Galería e instalaciones</span>
-            <h3>Una estética más cuidada eleva de inmediato la confianza de una clienta potencial.</h3>
+            <span className="section-kicker">Instalaciones</span>
+            <h2>Más riqueza visual para que el sitio deje de sentirse a maqueta y se acerque a una presencia más real.</h2>
           </div>
-          <div className="gallery-grid">
+          <div className="gallery-grid premium-gallery">
             {galleryImages.map((image, index) => (
-              <div key={image} className={`gallery-item gallery-item-${index + 1}`}>
-                <img src={image} alt={`Imagen de referencia de bienestar y atención profesional ${index + 1}`} />
-              </div>
+              <article key={image.src} className={`gallery-item gallery-item-${index + 1}`}>
+                <img src={image.src} alt={image.alt} />
+                <div className="gallery-overlay">
+                  <span>{image.label}</span>
+                </div>
+              </article>
             ))}
           </div>
         </section>
 
-        <section id="faq" className="content-section faq-layout">
+        <section className="content-section faq-layout" id="faq">
           <div className="section-heading">
-            <span className="section-kicker">FAQ y claridad médica-comercial</span>
-            <h3>Menos ruido, mejor lectura, más confianza para quien está evaluando el servicio.</h3>
+            <span className="section-kicker">Preguntas frecuentes</span>
+            <h2>Menos ruido, mejor lectura y una sensación más responsable al presentar información sensible.</h2>
           </div>
           <div className="faq-grid">
             <div className="faq-list">
               {faqs.map((faq) => (
-                <article key={faq.question} className="faq-card">
-                  <h4>{faq.question}</h4>
+                <article key={faq.question} className="faq-card elevated-card">
+                  <h3>{faq.question}</h3>
                   <p>{faq.answer}</p>
                 </article>
               ))}
@@ -343,36 +459,34 @@ function App() {
                 ))}
               </ul>
               <p>
-                Aquí convertimos la información del sitio original en un bloque más legible y más responsable en
-                términos de comunicación.
+                La información se presenta ahora de forma más legible y más alineada con una comunicación de salud y bienestar responsable.
               </p>
             </aside>
           </div>
         </section>
 
-        <section id="contacto" className="contact-panel">
+        <section className="contact-panel" id="contacto">
           <div>
             <span className="section-kicker">Contacto</span>
-            <h3>Una sección final diseñada para convertir mejor.</h3>
+            <h2>Un cierre más premium para reservar, ubicar el consultorio y tomar acción sin fricción.</h2>
             <p>
-              En lugar de un cierre débil, esta versión termina con una invitación directa a reservar, visitar o
-              escribir. El objetivo es que la clienta entienda de inmediato el potencial comercial del rediseño.
+              Esta sección final ahora funciona mejor como cierre comercial: más elegante, más útil y mucho más clara para una persona que ya decidió contactarte.
             </p>
           </div>
           <div className="contact-card-group">
-            <a className="contact-card" href="tel:5624536310">
+            <a className="contact-card elevated-card" href="tel:5624536310">
               <strong>Teléfono</strong>
               <span>56 2453 6310</span>
             </a>
-            <a className="contact-card" href="mailto:info@hidroterapiasdecolon.com">
+            <a className="contact-card elevated-card" href="mailto:info@hidroterapiasdecolon.com">
               <strong>Email</strong>
               <span>info@hidroterapiasdecolon.com</span>
             </a>
             <a
-              className="contact-card"
+              className="contact-card elevated-card"
               href="https://maps.google.com/?q=Mexicali+86,+Hipódromo,+Cuauhtémoc,+CDMX"
-              target="_blank"
               rel="noreferrer"
+              target="_blank"
             >
               <strong>Dirección</strong>
               <span>Mexicali 86, Hipódromo Condesa, Cuauhtémoc, CDMX</span>
